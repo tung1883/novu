@@ -13,7 +13,7 @@ import { KeylessAbuseGuardService } from '../../../../keyless/keyless-abuse-guar
 import { GenerateManagedAgentCommand } from './generate-managed-agent.command';
 import { type ManagedAgentGenerationOutput, managedAgentGenerationSchema } from './managed-agent-generation.schema';
 
-const GENERATION_MODEL = 'gpt-5-mini';
+const GENERATION_MODEL = 'gpt-6.1-terra';
 const GENERATION_PROVIDER = 'openai' as const;
 const GENERATION_SOURCE = 'managed-agent-generation';
 const MAX_OUTPUT_TOKENS = 4096;
