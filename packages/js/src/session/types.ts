@@ -7,6 +7,12 @@ export type TokenInitializeSessionArgs = {
   defaultSchedule?: DefaultSchedule;
 };
 
+export type SignInState =
+  | { kind: 'signingIn' }
+  | { kind: 'signedIn' }
+  | { kind: 'unavailable'; error: unknown }
+  | { kind: 'signedOut' };
+
 export type InitializeSessionArgs =
   | KeylessInitializeSessionArgs
   | TokenInitializeSessionArgs

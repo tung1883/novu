@@ -7,7 +7,7 @@ import { NovuError, ReplacedSessionError, SignedOutError, SubscriptionNotAllowed
 import { isBrowser } from '../utils/is-browser';
 import { decodeJwtHeader, decodeJwtPayload, EXPIRY_SKEW_MS, getJwtExpiresAt, isJwtExpired } from '../utils/jwt';
 import { type SessionIdentity, type SubscriberIdentity, type TokenIdentity, warnOnce } from './identity';
-import type { InitializeSessionArgs } from './types';
+import type { InitializeSessionArgs, SignInState } from './types';
 
 type TokenSessionClaims = {
   subscriberId: string | undefined;
@@ -317,6 +317,18 @@ export class Session {
     return this.#status.kind === 'signedOut';
   }
 
+  public get signInState(): SignInState {
+    if (this.subscriberId !== undefined) {
+      return { kind: 'signedIn' };
+    }
+    const status = this.#status;
+    if (this.#inFlight || status.kind === 'active') {
+      return { kind: 'signingIn' };
+    }
+
+    return status.kind === 'unavailable' ? { kind: 'unavailable', error: status.error } : { kind: 'signedOut' };
+  }
+
   public throwIfSignedOut(): void {
     if (this.isSignedOut) {
       throw new SignedOutError();
@@ -430,6 +442,8 @@ export class Session {
       }
     });
     this.#inFlight = request;
+    // After `#inFlight` is set, so a listener reads `signInState` as signing in.
+    this.#emitter.emit('session.initialize.pending', { args: this.#eventArgs(this.#identity) });
 
     return request;
   }
@@ -438,8 +452,6 @@ export class Session {
     const identity = this.#identity;
     const args = this.#eventArgs(identity);
     try {
-      this.#emitter.emit('session.initialize.pending', { args });
-
       const response =
         identity.kind === 'token'
           ? await this.#exchangeLoginToken(identity, renew)

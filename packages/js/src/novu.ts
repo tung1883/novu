@@ -7,6 +7,7 @@ import { Notifications } from './notifications';
 import { Preferences } from './preferences';
 import { Session } from './session';
 import { resolveSessionIdentity, warnOnce } from './session/identity';
+import type { SignInState } from './session/types';
 import { Subscriptions } from './subscriptions';
 import type { Context, NovuOptions, Session as SessionData, Subscriber } from './types';
 import type { WebChat } from './web-chat';
@@ -54,6 +55,11 @@ export class Novu {
    */
   public get isSignedOut(): boolean {
     return this.#session.isSignedOut;
+  }
+
+  /** @internal */
+  public get signInState(): SignInState {
+    return this.#session.signInState;
   }
 
   public get contextHash() {
