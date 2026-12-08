@@ -6,8 +6,16 @@ export class DurationUtils {
     }
 
     const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return false;
+    }
 
-    return !Number.isNaN(date.getTime());
+    // V8 rolls over invalid calendar days (e.g. Feb 30 → Mar 2) instead of
+    // returning NaN, so verify the parsed date matches the original components.
+    const [datePart] = value.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+
+    return date.getUTCFullYear() === year && date.getUTCMonth() + 1 === month && date.getUTCDate() === day;
   }
 
   static convertToMilliseconds(amount: number, unit: string): number {
